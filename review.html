@@ -1,0 +1,155 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guest Review — Faiqah &amp; Dzakkir (#FAInallymetDzakkir)</title>
+<style>
+  :root { --cream:#FAF6EE; --card:#FFFDF8; --gold:#D4AF37; --gold-dark:#92400E; --ink:#0F172A; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px; background: radial-gradient(circle at top, #FFFDF8 0%, #F3EAD8 100%);
+    color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
+  }
+  .lang-pill {
+    position: fixed; top: 12px; right: 14px; z-index: 50;
+    background: var(--card); border: 2px solid var(--gold); border-radius: 999px;
+    padding: 4px; display: inline-flex; gap: 3px; box-shadow: 0 6px 18px rgba(15,23,42,0.12);
+  }
+  .lang-opt {
+    border: none; background: transparent; color: var(--ink); font-family: Georgia, serif;
+    font-size: 12px; font-weight: bold; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  }
+  .lang-opt.active { background: var(--gold); color: #FFFDF8; }
+  .card {
+    max-width: 480px; width: 100%; background: var(--card);
+    border: 3px solid var(--gold); outline: 1.5px solid var(--ink); outline-offset: -10px;
+    border-radius: 26px; padding: 34px 24px; text-align: center;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.14);
+  }
+  .eyebrow { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: bold; }
+  h1 { font-size: 26px; margin: 8px 0 6px; }
+  .sub { font-size: 14px; color: #475569; margin-bottom: 18px; }
+  .stars { display: flex; justify-content: center; gap: 8px; margin: 14px 0 6px; }
+  .star {
+    font-size: 36px; background: none; border: none; cursor: pointer; color: #CBD5E1;
+    transition: transform 0.15s ease, color 0.15s ease; padding: 2px;
+  }
+  .star.active { color: #F59E0B; transform: scale(1.12); }
+  .rating-label { font-size: 13px; font-weight: bold; color: var(--gold-dark); min-height: 20px; margin-bottom: 14px; }
+  input, textarea {
+    width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
+    border: 1.5px solid #D4AF37; background: #FFF; font-family: Georgia, serif; font-size: 14.5px; color: var(--ink);
+  }
+  textarea { min-height: 105px; resize: vertical; }
+  .btn-gold {
+    width: 100%; border: none; border-radius: 14px; padding: 14px; font-family: Georgia, serif;
+    font-size: 16px; font-weight: bold; color: #FFFDF8; cursor: pointer;
+    background: linear-gradient(135deg, #D4AF37, #B8860B); box-shadow: 0 10px 24px rgba(180,134,11,0.32);
+  }
+  .btn-gold:disabled { opacity: 0.6; cursor: wait; }
+  .back-link { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--gold-dark); text-decoration: none; font-weight: bold; }
+  .done-box { display: none; padding: 14px 0; }
+</style>
+</head>
+<body>
+  <div class="lang-pill">
+    <button class="lang-opt active" id="btnEn" onclick="setLang('en')">EN</button>
+    <button class="lang-opt" id="btnBm" onclick="setLang('bm')">BM</button>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow" id="eyebrow">Guest Experience &amp; Feedback</div>
+    <h1 id="title">Rate the Polaroid Wall</h1>
+    <div class="sub" id="subtitle">Faiqah Liyani &amp; Ahmad Dzakkir &bull; <strong>#FAInallymetDzakkir</strong></div>
+
+    <div id="formWrap">
+      <div class="stars" id="starRow">
+        <button type="button" class="star" onclick="pickStar(1)">★</button>
+        <button type="button" class="star" onclick="pickStar(2)">★</button>
+        <button type="button" class="star" onclick="pickStar(3)">★</button>
+        <button type="button" class="star" onclick="pickStar(4)">★</button>
+        <button type="button" class="star" onclick="pickStar(5)">★</button>
+      </div>
+      <div class="rating-label" id="ratingLabel">Tap a star (1 to 5)</div>
+
+      <input type="text" id="guestName" placeholder="Your Name (Optional)">
+      <textarea id="commentBox" placeholder="Share your thoughts about the Polaroid Wall & Exhibition..."></textarea>
+      <button class="btn-gold" id="submitBtn" onclick="sendReview()">💌 Send Review</button>
+    </div>
+
+    <div class="done-box" id="doneBox">
+      <h2 id="thanksTitle" style="color:#92400E;">Thank You! 💕</h2>
+      <p id="thanksText" style="font-size:14.5px;line-height:1.5;color:#334155;">Your review has been saved privately for Rayyan, Faiqah &amp; Dzakkir!</p>
+    </div>
+
+    <a href="index.html" class="back-link" id="backLink">← Back to Exhibition</a>
+  </div>
+
+  <script>
+    const ENDPOINT = "https://formspree.io/f/xzegrrzw";
+    let stars = 0, lang = 'en';
+
+    const labelsEn = ['', '1/5 — Needs Work', '2/5 — Fair', '3/5 — Good', '4/5 — Loved It!', '5/5 — Royal Perfection! 👑'];
+    const labelsBm = ['', '1/5 — Perlu Dibaiki', '2/5 — Sederhana', '3/5 — Bagus', '4/5 — Sangat Suka!', '5/5 — Terbaik & Sempurna! 👑'];
+
+    function pickStar(n) {
+      stars = n;
+      document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < n));
+      document.getElementById('ratingLabel').innerText = (lang === 'bm' ? labelsBm : labelsEn)[n];
+    }
+
+    function setLang(l) {
+      lang = l;
+      document.getElementById('btnEn').classList.toggle('active', l === 'en');
+      document.getElementById('btnBm').classList.toggle('active', l === 'bm');
+      const bm = (l === 'bm');
+      document.getElementById('eyebrow').innerText = bm ? 'Maklum Balas Tetamu' : 'Guest Experience & Feedback';
+      document.getElementById('title').innerText = bm ? 'Nilai Dinding Polaroid' : 'Rate the Polaroid Wall';
+      document.getElementById('guestName').placeholder = bm ? 'Nama Anda (Pilihan)' : 'Your Name (Optional)';
+      document.getElementById('commentBox').placeholder = bm ? 'Kongsikan komen anda tentang Dinding Polaroid & Pameran...' : 'Share your thoughts about the Polaroid Wall & Exhibition...';
+      document.getElementById('submitBtn').innerText = bm ? '💌 Hantar Ulasan' : '💌 Send Review';
+      document.getElementById('backLink').innerText = bm ? '← Kembali ke Pameran' : '← Back to Exhibition';
+      document.getElementById('thanksTitle').innerText = bm ? 'Terima Kasih! 💕' : 'Thank You! 💕';
+      document.getElementById('thanksText').innerText = bm ? 'Ulasan anda telah disimpan untuk Rayyan, Faiqah & Dzakkir!' : 'Your review has been saved privately for Rayyan, Faiqah & Dzakkir!';
+      if (stars > 0) pickStar(stars);
+      else document.getElementById('ratingLabel').innerText = bm ? 'Tekan bintang (1 hingga 5)' : 'Tap a star (1 to 5)';
+    }
+
+    async function sendReview() {
+      if (stars === 0) {
+        alert(lang === 'bm' ? 'Sila pilih 1 hingga 5 bintang dahulu!' : 'Please tap 1 to 5 stars first!');
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = lang === 'bm' ? 'Menghantar...' : 'Sending...';
+
+      const payload = {
+        name: document.getElementById('guestName').value.trim() || 'Tetamu',
+        rating: stars + ' / 5 Stars',
+        comment: document.getElementById('commentBox').value.trim() || '(No comment)'
+      };
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          document.getElementById('formWrap').style.display = 'none';
+          document.getElementById('doneBox').style.display = 'block';
+        } else {
+          throw new Error('Failed');
+        }
+      } catch (e) {
+        btn.disabled = false;
+        btn.innerText = lang === 'bm' ? '💌 Hantar Ulasan' : '💌 Send Review';
+        alert(lang === 'bm' ? 'Gagal menghantar—sila cuba sebentar lagi.' : 'Could not send right now—please try again.');
+      }
+    }
+  </script>
+</body>
+</html>
