@@ -130,6 +130,24 @@
 </style>
 </head>
 <body>
+<style>
+  .lang-pill {
+    position: fixed; top: 12px; right: 14px; z-index: 120;
+    background: #FFFDF8; border: 2px solid #D4AF37; border-radius: 999px;
+    padding: 4px; display: inline-flex; gap: 3px;
+    box-shadow: 0 6px 18px rgba(15,23,42,0.14);
+  }
+  .lang-opt {
+    border: none; background: transparent; color: #0F172A;
+    font-family: Georgia, serif; font-size: 12px; font-weight: bold;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.2s ease;
+  }
+  .lang-opt.active { background: #D4AF37; color: #FFFDF8; }
+</style>
+<div class="lang-pill" aria-label="Language Switcher">
+  <button class="lang-opt active" id="btnEn" onclick="setLang('en')">EN</button>
+  <button class="lang-opt" id="btnBm" onclick="setLang('bm')">BM</button>
+</div>
   <section id="homeView">
     <div class="entrance-card">
       <img src='wax_seal_web.png' class='seal' id='heroSeal' onclick='tapSeal()' alt='DF Seal'>
@@ -420,6 +438,55 @@
       if (e && e.name !== 'AbortError') {
         window.open(src, '_blank');
       }
+    }
+  }
+</script>
+<script>
+  let curLang = 'en';
+  function setLang(l) {
+    curLang = l;
+    document.getElementById('btnEn').classList.toggle('active', l === 'en');
+    document.getElementById('btnBm').classList.toggle('active', l === 'bm');
+
+    const isBm = (l === 'bm');
+    const setTxt = (sel, en, bm) => { const el = document.querySelector(sel); if (el) el.innerText = isBm ? bm : en; };
+    const setHtml = (sel, en, bm) => { const el = document.querySelector(sel); if (el) el.innerHTML = isBm ? bm : en; };
+
+    setTxt('#homeView .eyebrow', 'The Engagement Exhibition', 'Pameran Majlis Bertunang');
+    setTxt('.btn-primary', '🏛️ Go to Exhibition', '🏛️ Masuk ke Pameran');
+    setTxt('.ex-title', '🏛️ Faiqah & Dzakkir Exhibition', '🏛️ Pameran Faiqah & Dzakkir');
+    setHtml('.hint-banner',
+      '👆 <strong>Tip:</strong> Tap any Polaroid photo below to preview the full keepsake card, save it to your gallery, or share it!',
+      '👆 <strong>Tip:</strong> Tekan mana-mana gambar Polaroid di bawah untuk pratonton kad kenangan penuh, simpan ke galeri, atau kongsi!'
+    );
+
+    document.querySelectorAll('button').forEach(b => {
+      const t = b.innerText.trim();
+      if (t.includes('Society Paper') || t.includes('Warta Majlis')) b.innerText = isBm ? '📰 Warta Majlis' : '📰 Society Paper';
+      if (t.includes('Tour Slideshow') || t.includes('Tayangan Slaid')) b.innerText = isBm ? '🎞️ Tayangan Slaid' : '🎞️ Tour Slideshow';
+      if (t.includes('Exhibition Credits') || t.includes('Kredit Pameran')) b.innerText = isBm ? '📜 Kredit Pameran' : '📜 Exhibition Credits';
+      if (t.includes('Entrance') || t.includes('Pintu Utama')) b.innerText = isBm ? '← Pintu Utama' : '← Entrance';
+      if (t === '📜 Credits' || t === '📜 Kredit') b.innerText = isBm ? '📜 Kredit' : '📜 Credits';
+      if (t.includes('Save Keepsake') || t.includes('Simpan Kad Kenangan')) b.innerText = isBm ? '💾 Simpan Kad Kenangan' : '💾 Save Keepsake';
+      if (t.includes('Save Photo Only') || t.includes('Simpan Gambar Sahaja')) b.innerText = isBm ? '📷 Simpan Gambar Sahaja' : '📷 Save Photo Only';
+      if (t === '📤 Share' || t === '📤 Kongsi') b.innerText = isBm ? '📤 Kongsi' : '📤 Share';
+      if (t.includes('Prev') || t.includes('Sebelum')) b.innerText = isBm ? '◀ Sebelum' : '◀ Prev';
+      if (t.includes('Next') || t.includes('Seterusnya')) b.innerText = isBm ? 'Seterusnya ▶' : 'Next ▶';
+      if (t === '✕ Close' || t === '✕ Tutup') b.innerText = isBm ? '✕ Tutup' : '✕ Close';
+      if (t.includes('Close Credits') || t.includes('Tutup Kredit')) b.innerText = isBm ? '✕ Tutup Kredit' : '✕ Close Credits';
+    });
+
+    const stats = document.querySelector('.stats-pill');
+    if (stats) {
+      stats.innerHTML = isBm
+        ? stats.innerHTML.replace('Total Memories', 'Kenangan Terindah')
+        : stats.innerHTML.replace('Kenangan Terindah', 'Total Memories');
+    }
+
+    const cred = document.querySelector('.credits-box');
+    if (cred) {
+      cred.querySelector('.eyebrow').innerText = isBm ? 'Senarai Penghargaan Diraja' : 'The Royal Roll of Honour';
+      cred.querySelector('h2').innerText = isBm ? 'Kredit Pameran' : 'Exhibition Credits';
     }
   }
 </script>
