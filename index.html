@@ -206,6 +206,7 @@
     <img id="lbKeepsakeImg" src="" alt="Official Keepsake Polaroid" style="max-width:92vw;max-height:72vh;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
     <div class="action-row">
       <button class="btn-gold" onclick="exportKeepsake('save')">💾 Save Keepsake</button>
+      <button class="btn-light" onclick="exportRawPhoto()">📷 Save Photo Only</button>
       <button class="btn-light" onclick="exportKeepsake('share')">📤 Share</button>
     </div>
     <div class="modal-controls">
@@ -242,9 +243,11 @@
   const cards = Array.from(document.querySelectorAll('#wallGrid .polaroid'));
   const items = cards.map(function(card, i) {
     const imgEl = card.querySelector('img');
+    const rawSrc = imgEl ? imgEl.getAttribute('src') : '';
     return {
       card: card,
-      keepsake: keepsakePaths[i] || (imgEl ? imgEl.getAttribute('src') : '')
+      rawPhoto: rawSrc,
+      keepsake: keepsakePaths[i] || rawSrc
     };
   }).filter(function(x) { return Boolean(x.keepsake); });
 
@@ -328,6 +331,35 @@
     if (sealTaps === 5) {
       alert('🐱 Meow! You discovered the secret Soapy-Cat Easter Egg of #FAInallymetDzakkir!');
       sealTaps = 0;
+    }
+  }
+
+  async function exportRawPhoto() {
+    const item = items[curSlide];
+    if (!item || !item.rawPhoto) {
+      alert('This memory note has no photo—use Save Keepsake instead!');
+      return;
+    }
+    const src = item.rawPhoto;
+    const fileName = 'FAInallymetDzakkir_Photo_' + (curSlide + 1) + '.jpg';
+    try {
+      const res = await fetch(src);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+    } catch (e) {
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
   }
 
