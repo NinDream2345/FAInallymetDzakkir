@@ -170,7 +170,7 @@
     <div class="ex-bar">
       <button class="chip" onclick="backToHome()">← Entrance</button>
       <div class="ex-title">🏛️ Faiqah &amp; Dzakkir Exhibition</div>
-      <button class="chip" onclick="openCredits()">📜 Credits</button>
+      <button class="chip" onclick="openCredits()">📜 Credits</button><a href="review.html" class="chip" style="text-decoration:none;display:inline-flex;align-items:center;">⭐ Review</a>
     </div>
     <div class="hint-banner">
       👆 <strong>Tip:</strong> Tap any Polaroid photo below to preview the full keepsake card, save it to your gallery, or share it!
@@ -467,6 +467,11 @@
       if (t.includes('Exhibition Credits') || t.includes('Kredit Pameran')) b.innerText = isBm ? '📜 Kredit Pameran' : '📜 Exhibition Credits';
       if (t.includes('Entrance') || t.includes('Pintu Utama')) b.innerText = isBm ? '← Pintu Utama' : '← Entrance';
       if (t === '📜 Credits' || t === '📜 Kredit') b.innerText = isBm ? '📜 Kredit' : '📜 Credits';
+    });
+    document.querySelectorAll('a.btn-secondary, a.chip').forEach(a => {
+      const t = a.innerText.trim();
+      if (t.includes('Leave a Review') || t.includes('Beri Ulasan')) a.innerText = isBm ? '⭐ Beri Ulasan' : '⭐ Leave a Review';
+      if (t === '⭐ Review' || t === '⭐ Ulasan') a.innerText = isBm ? '⭐ Ulasan' : '⭐ Review';
       if (t.includes('Save Keepsake') || t.includes('Simpan Kad Kenangan')) b.innerText = isBm ? '💾 Simpan Kad Kenangan' : '💾 Save Keepsake';
       if (t.includes('Save Photo Only') || t.includes('Simpan Gambar Sahaja')) b.innerText = isBm ? '📷 Simpan Gambar Sahaja' : '📷 Save Photo Only';
       if (t === '📤 Share' || t === '📤 Kongsi') b.innerText = isBm ? '📤 Kongsi' : '📤 Share';
