@@ -1,0 +1,395 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Royal Exhibition — Faiqah &amp; Dzakkir</title>
+<style>
+  :root { --cream:#FAF6EE; --card:#FFFDF8; --gold:#D4AF37; --gold-dark:#92400E; --ink:#0F172A; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #FFFDF8 0%, #F3EAD8 100%);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #homeView {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px 16px; transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #homeView.leaving { opacity: 0; transform: translateY(-28px) scale(0.97); pointer-events: none; }
+  .entrance-card {
+    max-width: 600px; width: 100%; background: var(--card);
+    border: 3px solid var(--gold); outline: 1.5px solid var(--ink); outline-offset: -10px;
+    border-radius: 26px; padding: 38px 24px; text-align: center;
+    box-shadow: 0 24px 60px rgba(15,23,42,0.14);
+  }
+  .seal { width: 82px; height: 82px; object-fit: contain; margin-bottom: 10px; cursor: pointer; transition: transform 0.25s ease; }
+  .seal:active { transform: scale(0.92); }
+  .eyebrow { font-size: 11.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold-dark); font-weight: bold; }
+  .entrance-card h1 { font-size: clamp(26px, 5.5vw, 40px); margin: 10px 0 6px; line-height: 1.2; }
+  .subtitle { font-size: 14.5px; color: #475569; margin-bottom: 18px; }
+  .stats-pill {
+    display: inline-block; background: #FAF0D7; border: 1px solid var(--gold); color: var(--gold-dark);
+    padding: 7px 16px; border-radius: 999px; font-size: 13px; font-weight: bold; margin-bottom: 24px;
+  }
+  .btn-stack { display: flex; flex-direction: column; gap: 11px; max-width: 350px; margin: 0 auto; }
+  .btn {
+    border: none; border-radius: 14px; padding: 14px 20px; font-family: Georgia, serif;
+    font-size: 16px; font-weight: bold; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #D4AF37, #B8860B); color: #FFFDF8;
+    box-shadow: 0 10px 24px rgba(180,134,11,0.35); font-size: 17.5px;
+  }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-secondary { background: #FFFDF8; color: var(--ink); border: 1.5px solid var(--gold); font-size: 13.5px; padding: 12px 10px; }
+
+  #exhibitionView {
+    display: none; opacity: 0; transform: translateY(24px);
+    transition: opacity 0.65s ease, transform 0.65s ease; padding: 16px 14px 70px;
+  }
+  #exhibitionView.active { opacity: 1; transform: translateY(0); }
+  .ex-bar {
+    max-width: 1180px; margin: 0 auto 12px; background: var(--card); border: 2px solid var(--gold);
+    border-radius: 18px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+    position: sticky; top: 10px; z-index: 40;
+  }
+  .ex-title { font-weight: bold; font-size: 15px; color: var(--gold-dark); }
+  
+  .chip {
+    background: #FAF6EE; border: 1px solid #D4AF37; color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+  }
+  .chip.active { background: var(--gold); color: #FFF; }
+  .hint-banner {
+    max-width: 1180px; margin: 0 auto 18px; background: #FFFDF8; border: 1.5px dashed var(--gold);
+    border-radius: 14px; padding: 10px 16px; text-align: center; font-size: 13.5px; color: var(--gold-dark);
+  }
+  .wall-grid {
+    max-width: 1180px; margin: 0 auto; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 22px;
+  }
+  .polaroid {
+    background: var(--card); border: 1.5px solid #E5D5B0; border-radius: 14px;
+    padding: 12px 12px 16px; box-shadow: 0 10px 24px rgba(15,23,42,0.1);
+    transform: rotate(var(--tilt, 0deg)); transition: transform 0.25s ease, box-shadow 0.25s ease;
+    animation: pinCard 0.55s ease backwards; animation-delay: var(--delay, 0ms);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .polaroid:hover { transform: rotate(0deg) scale(1.03); box-shadow: 0 16px 34px rgba(15,23,42,0.18); z-index: 5; }
+  @keyframes pinCard {
+    from { opacity: 0; transform: translateY(22px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  }
+  .polaroid.sticky-note {
+    background: linear-gradient(135deg, #FEF9C3, #FDE68A); border-color: var(--gold);
+    justify-content: center; text-align: center; min-height: 220px;
+  }
+  .polaroid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 9px; margin-bottom: 10px; cursor: pointer; }
+  .wish { font-size: 14.5px; line-height: 1.45; margin-bottom: 8px; }
+  .author { font-size: 12.5px; font-weight: bold; color: var(--gold-dark); }
+  .tag { font-size: 11px; color: #94A3B8; margin-top: 4px; }
+
+  /* === MODALS === */
+  .modal {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.9); display: none;
+    align-items: center; justify-content: center; z-index: 999; padding: 16px; flex-direction: column; gap: 12px;
+  }
+  .preview-polaroid {
+    background: #FFFDF8; border: 2.5px solid var(--gold); border-radius: 18px;
+    padding: 14px 14px 18px; max-width: 360px; width: 100%; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .preview-polaroid img {
+    width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; margin-bottom: 10px;
+  }
+  .preview-wish { font-size: 15px; line-height: 1.45; color: var(--ink); margin-bottom: 6px; }
+  .preview-author { font-size: 13px; font-weight: bold; color: var(--gold-dark); }
+  .preview-tag { font-size: 11px; color: #94A3B8; margin-top: 4px; }
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn-gold {
+    background: linear-gradient(135deg, #D4AF37, #B8860B); color: #FFFDF8; border: none;
+    padding: 11px 18px; border-radius: 999px; font-family: Georgia, serif; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+  .btn-light {
+    background: #FFFDF8; color: var(--ink); border: 1.5px solid var(--gold);
+    padding: 11px 18px; border-radius: 999px; font-family: Georgia, serif; font-size: 14px; font-weight: bold; cursor: pointer;
+  }
+  .credits-box {
+    background: var(--card); border: 3px solid var(--gold); outline: 1.5px solid var(--ink); outline-offset: -9px;
+    border-radius: 22px; padding: 28px 22px; max-width: 480px; width: 100%; text-align: center;
+  }
+  .credits-box h2 { margin: 0 0 8px; color: var(--gold-dark); font-size: 22px; }
+  .credits-box p { font-size: 14px; line-height: 1.6; color: #334155; margin: 8px 0; }
+  .credits-divider { height: 1px; background: #E5D5B0; margin: 14px auto; width: 70%; }
+</style>
+</head>
+<body>
+  <section id="homeView">
+    <div class="entrance-card">
+      <img src='wax_seal_web.png' class='seal' id='heroSeal' onclick='tapSeal()' alt='DF Seal'>
+      <div class="eyebrow">The Engagement Exhibition</div>
+      <h1>Faiqah Liyani &amp; Ahmad Dzakkir</h1>
+      <div class="subtitle">Ahad &bull; 13 Disember 2026 &bull; <strong>#FAInallymetDzakkir</strong></div>
+      <div class="stats-pill">📸 41 Polaroids &bull; 💐 41 Total Memories</div>
+      <div class="btn-stack">
+        <button class="btn btn-primary" onclick="enterExhibition(false)">🏛️ Go to Exhibition</button>
+        <div class="btn-row">
+          <button class='btn btn-secondary' onclick='openPaper()'>📰 Society Paper</button>
+          <button class="btn btn-secondary" onclick="enterExhibition(true)">🎞️ Tour Slideshow</button>
+        </div>
+        <button class="btn btn-secondary" onclick="openCredits()">📜 Exhibition Credits</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="exhibitionView">
+    <div class="ex-bar">
+      <button class="chip" onclick="backToHome()">← Entrance</button>
+      <div class="ex-title">🏛️ Faiqah &amp; Dzakkir Exhibition</div>
+      <button class="chip" onclick="openCredits()">📜 Credits</button>
+    </div>
+    <div class="hint-banner">
+      👆 <strong>Tip:</strong> Tap any Polaroid photo below to preview the full keepsake card, save it to your gallery, or share it!
+    </div>
+    <main class="wall-grid" id="wallGrid">
+<article class='polaroid' style='--tilt:-1.1deg; --delay:40ms;'><img src='photos/1797158918851.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Tahniah anak buah faiqah &amp; tunangnya dzakkir..✨&rdquo;</div><div class='author'>&mdash; Pedamit &amp; Aunty Nad…MN’s Fam…</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:80ms;'><img src='photos/1797150785126.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Dzakkir he Faiqah dinghuni ri kuaile💍&rdquo;</div><div class='author'>&mdash; dotdotdot</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:120ms;'><img src='photos/1797150205247.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;I love u...kata&#178; org bercinta&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:160ms;'><img src='photos/1797150201059.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Congrats Faiqah and fiance!&rdquo;</div><div class='author'>&mdash; Roslita Fam</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:200ms;'><img src='photos/1797149885825.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; HD&amp;HC</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:240ms;'><img src='photos/1797149640174.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; tiiyah cantik</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:280ms;'><img src='photos/1797149571030.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; Syir</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:320ms;'><img src='photos/1797149559903.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Congrats love&rdquo;</div><div class='author'>&mdash; tiiyah cantik</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:360ms;'><img src='photos/1797149556177.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Cincin dgn batu akik ini saling melengkapi begitulah kau dan aku&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:400ms;'><img src='photos/1797149375572.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;happy engagement dear&rdquo;</div><div class='author'>&mdash; Syir</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:440ms;'><img src='photos/1797149305851.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:480ms;'><img src='photos/1797149121437.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Kata Babu Bina,&quot;cinta sejati&quot;&rdquo;</div><div class='author'>&mdash; Adelah</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:520ms;'><img src='photos/1797149065564.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:560ms;'><img src='photos/1797149014372.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:600ms;'><img src='photos/1797148978432.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;congratulations on your engagement lings ! 😘&rdquo;</div><div class='author'>&mdash; iqah lings</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:640ms;'><img src='photos/1797148908467.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:680ms;'><img src='photos/1797148638506.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Hobi Mu Hobi Ku Jua&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:720ms;'><img src='photos/1797148635349.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;CONGRATS&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:760ms;'><img src='photos/1797148534544.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Wiwittt&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:800ms;'><img src='photos/1797148500216.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:800ms;'><img src='photos/1797148428112.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; MN Family</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:800ms;'><img src='photos/1797147867356.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Awh congrats dear&rdquo;</div><div class='author'>&mdash; tiiyah cantik</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:800ms;'><img src='photos/1797147771218.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;🎉&rdquo;</div><div class='author'>&mdash; 💞</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:800ms;'><img src='photos/1797147597042.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;congratulations faiqah 💞💞&rdquo;</div><div class='author'>&mdash; miza &amp; izzat 🐛</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:800ms;'><img src='photos/1797147504612.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;cia tunang , satay nyaman 10/10 &amp; congrats!!&rdquo;</div><div class='author'>&mdash; Cucuninipalingcool 3/5</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:800ms;'><img src='photos/1797147246731.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Photographer/Videographer&rdquo;</div><div class='author'>&mdash; Tiiyah and Syir</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:800ms;'><img src='photos/1797147183321.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Selamat Bertunang Faiqah &amp; Dzakkir! 💕&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:800ms;'><img src='photos/1797147093092.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Congrats on your engagement Fai 🥰🥰&rdquo;</div><div class='author'>&mdash; Jibah 🩷</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:800ms;'><img src='photos/1797145176030.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Saranghae ka peqah!&rdquo;</div><div class='author'>&mdash; Mijah n ipah</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:800ms;'><img src='photos/1797144983714.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;C.I.N.T.A kau &amp; aku&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:800ms;'><img src='photos/1797144979507.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Saranghae ka peqah!&rdquo;</div><div class='author'>&mdash; Mijah n ipah</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:800ms;'><img src='photos/1797144591972.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;hy&rdquo;</div><div class='author'>&mdash; sabrina</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:800ms;'><img src='photos/1797144555548.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Cinta ku cinta mu sentiasa abadi&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:800ms;'><img src='photos/1797144394284.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;We osem 😍&rdquo;</div><div class='author'>&mdash; Ayuni &amp; Arnol</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:800ms;'><img src='photos/1797144285054.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Busu &amp; Uncle&rdquo;</div><div class='author'>&mdash; Rosemallow</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:800ms;'><img src='photos/1797144227542.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;happy bufday&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:0deg; --delay:800ms;'><img src='photos/1797144145203.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Busu &amp; Asai&rdquo;</div><div class='author'>&mdash; Rosemallow</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:1.1deg; --delay:800ms;'><img src='photos/1797144135975.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;bye&rdquo;</div><div class='author'>&mdash; TETAMU / GUEST</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:2.2deg; --delay:800ms;'><img src='photos/1797143876137.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;qeelahh ~~&rdquo;</div><div class='author'>&mdash; hii</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-2.2deg; --delay:800ms;'><img src='photos/1797143662203.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Hi&rdquo;</div><div class='author'>&mdash; Syafiq Hadi</div><div class='tag'>#FAInallymetDzakkir</div></article>
+<article class='polaroid' style='--tilt:-1.1deg; --delay:800ms;'><img src='photos/1797143613047.jpg' loading='lazy' alt='Polaroid'><div class='wish'>&ldquo;Hi&rdquo;</div><div class='author'>&mdash; Syafiq Hadi</div><div class='tag'>#FAInallymetDzakkir</div></article>
+</main>
+  </section>
+
+      <div class="modal" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+    <img id="lbKeepsakeImg" src="" alt="Official Keepsake Polaroid" style="max-width:92vw;max-height:72vh;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,0.65);">
+    <div class="action-row">
+      <button class="btn-gold" onclick="exportKeepsake('save')">💾 Save Keepsake</button>
+      <button class="btn-light" onclick="exportKeepsake('share')">📤 Share</button>
+    </div>
+    <div class="modal-controls">
+      <button class="chip" onclick="stepSlide(-1)">◀ Prev</button>
+      <button class="chip" onclick="closeLightbox()">✕ Close</button>
+      <button class="chip" onclick="stepSlide(1)">Next ▶</button>
+    </div>
+  </div>
+
+  <div class="modal" id="paperModal" onclick="if(event.target===this) this.style.display='none'">
+    <img id="paperImg" src="paper1.png" style="max-width:94vw;max-height:78vh;border-radius:14px;border:3px solid #D4AF37;" alt="Society Paper">
+    <div class="modal-controls">
+      <button class="chip" onclick="document.getElementById('paperImg').src='paper1.png'">Page 1</button>
+      <button class="chip" onclick="document.getElementById('paperImg').src='paper2.png'">Page 2</button>
+      <button class="chip" onclick="document.getElementById('paperModal').style.display='none'">✕ Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="creditsModal" onclick="if(event.target===this) this.style.display='none'">
+    <div class="credits-box">
+      <div class="eyebrow">The Royal Roll of Honour</div>
+      <h2>Exhibition Credits</h2>
+      <div class="credits-divider"></div>
+      <p><strong>Guests of Honour</strong><br>Faiqah Liyani &amp; Ahmad Dzakkir<br><em>Majlis Bertunang &bull; 13 Disember 2026</em></p>
+      <p><strong>Live Polaroid Wall &amp; Digital Exhibition</strong><br>Designed &amp; Built by <strong>Rayyan Hadi</strong></p>
+      <p><strong>Photography &amp; Wishes</strong><br>Captured with love by all family &amp; friends of <strong>#FAInallymetDzakkir</strong></p>
+      <div class="credits-divider"></div>
+      <button class="btn-gold" onclick="document.getElementById('creditsModal').style.display='none'">✕ Close Credits</button>
+    </div>
+  </div>
+
+  <script>
+  const keepsakePaths = ["keepsakes/Polaroid_1797158918851_PEDAMIT___AUNTY_NAD_MN_S.png","keepsakes/Polaroid_1797150785126_DOTDOTDOT.png","keepsakes/Polaroid_1797150205247_TETAMU___GUEST.png","keepsakes/Polaroid_1797150201059_ROSLITA_FAM.png","keepsakes/Polaroid_1797149885825_HD_HC.png","keepsakes/Polaroid_1797149640174_TIIYAH_CANTIK.png","keepsakes/Polaroid_1797149571030_SYIR.png","keepsakes/Polaroid_1797149559903_TIIYAH_CANTIK.png","keepsakes/Polaroid_1797149556177_TETAMU___GUEST.png","keepsakes/Polaroid_1797149375572_SYIR.png","keepsakes/Polaroid_1797149305851_TETAMU___GUEST.png","keepsakes/Polaroid_1797149121437_ADELAH.png","keepsakes/Polaroid_1797149065564_TETAMU___GUEST.png","keepsakes/Polaroid_1797149014372_TETAMU___GUEST.png","keepsakes/Polaroid_1797148978432_IQAH_LINGS.png","keepsakes/Polaroid_1797148908467_TETAMU___GUEST.png","keepsakes/Polaroid_1797148638506_TETAMU___GUEST.png","keepsakes/Polaroid_1797148635349_TETAMU___GUEST.png","keepsakes/Polaroid_1797148534544_TETAMU___GUEST.png","keepsakes/Polaroid_1797148500216_TETAMU___GUEST.png","keepsakes/Polaroid_1797148428112_MN_FAMILY.png","keepsakes/Polaroid_1797147867356_TIIYAH_CANTIK.png","keepsakes/Polaroid_1797147771218___.png","keepsakes/Polaroid_1797147597042_MIZA___IZZAT___.png","keepsakes/Polaroid_1797147504612_CUCUNINIPALINGCOOL_3_5.png","keepsakes/Polaroid_1797147246731_TIIYAH_AND_SYIR.png","keepsakes/Polaroid_1797147183321_TETAMU___GUEST.png","keepsakes/Polaroid_1797147093092_JIBAH___.png","keepsakes/Polaroid_1797145176030_MIJAH_N_IPAH.png","keepsakes/Polaroid_1797144983714_TETAMU___GUEST.png","keepsakes/Polaroid_1797144979507_MIJAH_N_IPAH.png","keepsakes/Polaroid_1797144591972_SABRINA.png","keepsakes/Polaroid_1797144555548_TETAMU___GUEST.png","keepsakes/Polaroid_1797144394284_AYUNI___ARNOL.png","keepsakes/Polaroid_1797144285054_ROSEMALLOW.png","keepsakes/Polaroid_1797144227542_TETAMU___GUEST.png","keepsakes/Polaroid_1797144145203_ROSEMALLOW.png","keepsakes/Polaroid_1797144135975_TETAMU___GUEST.png","keepsakes/Polaroid_1797143876137_HII.png","keepsakes/Polaroid_1797143662203_SYAFIQ_HADI.png","keepsakes/Polaroid_1797143613047_SYAFIQ_HADI.png"];
+  const cards = Array.from(document.querySelectorAll('#wallGrid .polaroid'));
+  const items = cards.map(function(card, i) {
+    const imgEl = card.querySelector('img');
+    return {
+      card: card,
+      keepsake: keepsakePaths[i] || (imgEl ? imgEl.getAttribute('src') : '')
+    };
+  }).filter(function(x) { return Boolean(x.keepsake); });
+
+  let curSlide = 0;
+  let slideTimer = null;
+  let sealTaps = 0;
+
+  items.forEach(function(item, index) {
+    item.card.style.cursor = 'pointer';
+    item.card.addEventListener('click', function() {
+      curSlide = index;
+      renderSlide();
+      document.getElementById('lightboxModal').style.display = 'flex';
+      clearInterval(slideTimer);
+    });
+  });
+
+  function enterExhibition(startTour) {
+    const home = document.getElementById('homeView');
+    const ex = document.getElementById('exhibitionView');
+    home.classList.add('leaving');
+    setTimeout(function() {
+      home.style.display = 'none';
+      ex.style.display = 'block';
+      requestAnimationFrame(function() { ex.classList.add('active'); });
+      if (startTour && items.length) {
+        curSlide = 0;
+        renderSlide();
+        document.getElementById('lightboxModal').style.display = 'flex';
+        clearInterval(slideTimer);
+        slideTimer = setInterval(function() { stepSlide(1); }, 3500);
+      }
+    }, 500);
+  }
+
+  function backToHome() {
+    const home = document.getElementById('homeView');
+    const ex = document.getElementById('exhibitionView');
+    ex.classList.remove('active');
+    setTimeout(function() {
+      ex.style.display = 'none';
+      home.style.display = 'flex';
+      home.classList.remove('leaving');
+    }, 450);
+  }
+
+  function openLightbox(cardIdx) {
+    const found = items.findIndex(function(x) { return x.card === cards[cardIdx]; });
+    curSlide = found >= 0 ? found : 0;
+    renderSlide();
+    document.getElementById('lightboxModal').style.display = 'flex';
+  }
+
+  function renderSlide() {
+    const item = items[curSlide];
+    if (!item) return;
+    document.getElementById('lbKeepsakeImg').src = item.keepsake;
+  }
+
+  function stepSlide(dir) {
+    if (!items.length) return;
+    curSlide = (curSlide + dir + items.length) % items.length;
+    renderSlide();
+  }
+
+  function closeLightbox() {
+    clearInterval(slideTimer);
+    document.getElementById('lightboxModal').style.display = 'none';
+  }
+
+  function openPaper() {
+    document.getElementById('paperModal').style.display = 'flex';
+  }
+
+  function openCredits() {
+    document.getElementById('creditsModal').style.display = 'flex';
+  }
+
+  function tapSeal() {
+    sealTaps++;
+    if (sealTaps === 5) {
+      alert('🐱 Meow! You discovered the secret Soapy-Cat Easter Egg of #FAInallymetDzakkir!');
+      sealTaps = 0;
+    }
+  }
+
+  async function exportKeepsake(mode) {
+    const item = items[curSlide];
+    if (!item) return;
+    const src = item.keepsake;
+    const fileName = src.split('/').pop() || ('FAInallymetDzakkir_' + (curSlide + 1) + '.png');
+
+    if (location.protocol === 'file:') {
+      if (mode === 'share') {
+        alert('📲 Native Share works once uploaded to GitHub Pages (https://)! Downloading/opening your keepsake PNG now.');
+      }
+      const a = document.createElement('a');
+      a.href = src;
+      a.download = fileName;
+      a.target = '_blank';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    try {
+      const res = await fetch(src);
+      const blob = await res.blob();
+      const file = new File([blob], fileName, { type: blob.type || 'image/png' });
+
+      if (mode === 'share') {
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Majlis Bertunang Faiqah & Dzakkir',
+            text: '#FAInallymetDzakkir 💕'
+          });
+          return;
+        } else if (navigator.share) {
+          await navigator.share({
+            title: 'Majlis Bertunang Faiqah & Dzakkir',
+            text: '#FAInallymetDzakkir 💕',
+            url: location.href
+          });
+          return;
+        } else {
+          alert('💻 Desktop browsers do not support direct image sharing—saving your keepsake PNG now!');
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 4000);
+    } catch (e) {
+      if (e && e.name !== 'AbortError') {
+        window.open(src, '_blank');
+      }
+    }
+  }
+</script>
+</body>
+</html>
