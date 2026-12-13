@@ -9,7 +9,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-    padding: 24px 16px; background: radial-gradient(circle at top, #FFFDF8 0%, #F3EAD8 100%);
+    padding: 58px 16px 28px; background: radial-gradient(circle at top, #FFFDF8 0%, #F3EAD8 100%);
     color: var(--ink); font-family: Georgia, 'Times New Roman', serif;
   }
   .lang-pill {
@@ -24,8 +24,7 @@
   .lang-opt.active { background: var(--gold); color: #FFFDF8; }
   .card {
     max-width: 480px; width: 100%; background: var(--card);
-    border: 3px solid var(--gold); outline: 1.5px solid var(--ink); outline-offset: -10px;
-    border-radius: 26px; padding: 34px 24px; text-align: center;
+    border: 3px solid var(--gold); border-radius: 26px; padding: 30px 22px; text-align: center;
     box-shadow: 0 24px 60px rgba(15,23,42,0.14);
   }
   .eyebrow { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: bold; }
@@ -33,16 +32,17 @@
   .sub { font-size: 14px; color: #475569; margin-bottom: 18px; }
   .stars { display: flex; justify-content: center; gap: 8px; margin: 14px 0 6px; }
   .star {
-    font-size: 36px; background: none; border: none; cursor: pointer; color: #CBD5E1;
+    font-size: 40px; background: none; border: none; cursor: pointer; color: #CBD5E1;
     transition: transform 0.15s ease, color 0.15s ease; padding: 2px;
   }
   .star.active { color: #F59E0B; transform: scale(1.12); }
   .rating-label { font-size: 13px; font-weight: bold; color: var(--gold-dark); min-height: 20px; margin-bottom: 14px; }
-  input, textarea {
-    width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
-    border: 1.5px solid #D4AF37; background: #FFF; font-family: Georgia, serif; font-size: 14.5px; color: var(--ink);
+  .field {
+    display: block; width: 100%; padding: 12px 14px; margin-bottom: 12px; border-radius: 12px;
+    border: 1.5px solid #D4AF37; background: #FFFFFF; font-family: Georgia, serif; font-size: 15px;
+    color: #0F172A; -webkit-user-select: text; user-select: text;
   }
-  textarea { min-height: 105px; resize: vertical; }
+  textarea.field { min-height: 115px; resize: vertical; }
   .btn-gold {
     width: 100%; border: none; border-radius: 14px; padding: 14px; font-family: Georgia, serif;
     font-size: 16px; font-weight: bold; color: #FFFDF8; cursor: pointer;
@@ -55,8 +55,8 @@
 </head>
 <body>
   <div class="lang-pill">
-    <button class="lang-opt active" id="btnEn" onclick="setLang('en')">EN</button>
-    <button class="lang-opt" id="btnBm" onclick="setLang('bm')">BM</button>
+    <button type="button" class="lang-opt active" id="btnEn" onclick="setLang('en')">EN</button>
+    <button type="button" class="lang-opt" id="btnBm" onclick="setLang('bm')">BM</button>
   </div>
 
   <div class="card">
@@ -64,7 +64,7 @@
     <h1 id="title">Rate the Polaroid Wall</h1>
     <div class="sub" id="subtitle">Faiqah Liyani &amp; Ahmad Dzakkir &bull; <strong>#FAInallymetDzakkir</strong></div>
 
-    <div id="formWrap">
+    <form id="reviewForm" onsubmit="return sendReview(event)">
       <div class="stars" id="starRow">
         <button type="button" class="star" onclick="pickStar(1)">★</button>
         <button type="button" class="star" onclick="pickStar(2)">★</button>
@@ -74,10 +74,10 @@
       </div>
       <div class="rating-label" id="ratingLabel">Tap a star (1 to 5)</div>
 
-      <input type="text" id="guestName" placeholder="Your Name (Optional)">
-      <textarea id="commentBox" placeholder="Share your thoughts about the Polaroid Wall & Exhibition..."></textarea>
-      <button class="btn-gold" id="submitBtn" onclick="sendReview()">💌 Send Review</button>
-    </div>
+      <input type="text" class="field" id="guestName" name="name" placeholder="Your Name (Optional)">
+      <textarea class="field" id="commentBox" name="comment" placeholder="Share your thoughts about the Polaroid Wall & Exhibition..."></textarea>
+      <button type="submit" class="btn-gold" id="submitBtn">💌 Send Review</button>
+    </form>
 
     <div class="done-box" id="doneBox">
       <h2 id="thanksTitle" style="color:#92400E;">Thank You! 💕</h2>
@@ -96,7 +96,7 @@
 
     function pickStar(n) {
       stars = n;
-      document.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('active', i < n));
+      document.querySelectorAll('.star').forEach(function(s, i) { s.classList.toggle('active', i < n); });
       document.getElementById('ratingLabel').innerText = (lang === 'bm' ? labelsBm : labelsEn)[n];
     }
 
@@ -117,38 +117,39 @@
       else document.getElementById('ratingLabel').innerText = bm ? 'Tekan bintang (1 hingga 5)' : 'Tap a star (1 to 5)';
     }
 
-    async function sendReview() {
+    async function sendReview(e) {
+      e.preventDefault();
       if (stars === 0) {
         alert(lang === 'bm' ? 'Sila pilih 1 hingga 5 bintang dahulu!' : 'Please tap 1 to 5 stars first!');
-        return;
+        return false;
       }
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
       btn.innerText = lang === 'bm' ? 'Menghantar...' : 'Sending...';
 
-      const payload = {
-        name: document.getElementById('guestName').value.trim() || 'Tetamu',
-        rating: stars + ' / 5 Stars',
-        comment: document.getElementById('commentBox').value.trim() || '(No comment)'
-      };
+      const formData = new FormData();
+      formData.append('name', document.getElementById('guestName').value.trim() || 'Tetamu');
+      formData.append('rating', stars + ' / 5 Stars');
+      formData.append('comment', document.getElementById('commentBox').value.trim() || '(No comment)');
 
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: { 'Accept': 'application/json' },
+          body: formData
         });
         if (res.ok) {
-          document.getElementById('formWrap').style.display = 'none';
+          document.getElementById('reviewForm').style.display = 'none';
           document.getElementById('doneBox').style.display = 'block';
         } else {
-          throw new Error('Failed');
+          throw new Error('HTTP ' + res.status);
         }
-      } catch (e) {
+      } catch (err) {
         btn.disabled = false;
         btn.innerText = lang === 'bm' ? '💌 Hantar Ulasan' : '💌 Send Review';
         alert(lang === 'bm' ? 'Gagal menghantar—sila cuba sebentar lagi.' : 'Could not send right now—please try again.');
       }
+      return false;
     }
   </script>
 </body>
